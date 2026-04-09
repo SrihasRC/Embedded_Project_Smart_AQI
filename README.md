@@ -1,112 +1,120 @@
 
+# ClimeScope: ESP32 Environmental Monitoring Dashboard
 
-# 🌿 ClimeScope: ESP32 Environmental Monitoring Dashboard
+## Project Title
+Real-Time IoT-Based Environmental Monitoring and Predictive Purifier Control
 
+## Overview
+ClimeScope is an end-to-end embedded and ML project that monitors local indoor conditions and recommends purifier action.
 
----
+The system combines:
+- ESP32 sensor node for live data capture
+- Flask backend for inference
+- Forecast model for next-day prediction
+- Smart-AQI model for short-horizon risk estimation
+- Lightweight dashboard served directly from ESP32
 
-## 👥 **Team Members**
-- **Shreeya Kollipara**
-- **Saumya Agarwal**
-- **Meghna Mandawra**
+## Current Features
+- Real-time temperature, humidity, and AQI proxy monitoring (DHT11 + MQ135)
+- Periodic prediction call from ESP32 to Flask API (`/predict` every 60 seconds)
+- Live dashboard updates through in-place polling (`/api/data` every 3.5 seconds)
+- Canvas-based charts (no external chart CDN)
+- Purifier decision logic based on current AQI, predicted AQI, and risk score
+- External LED actuator demo for purifier ON status
+- Demo mode controls in dashboard:
+  - `Demo High Risk ON`
+  - `Demo High Risk OFF`
 
----
+## Architecture Summary
+1. ESP32 reads DHT11 and MQ135 values.
+2. ESP32 publishes live telemetry to the dashboard.
+3. ESP32 sends current readings to Flask `/predict`.
+4. Flask returns next-day predictions and Smart-AQI output.
+5. Firmware computes purifier state and drives status LED.
+6. Dashboard shows metrics, trends, and actuator state.
 
-## 📌 **Project Title**
-# **Real-Time IoT-Based Environmental Monitoring & Weather Prediction System**
+## Hardware
+- ESP32 development board
+- DHT11 temperature/humidity sensor
+- MQ135 air-quality sensor (analog output)
+- External LED + 220 ohm resistor for demo actuator output
 
----
+## Software Stack
+- PlatformIO (ESP32 firmware)
+- Arduino framework (C++)
+- Python 3.x
+- Flask, Flask-CORS
+- NumPy, Pandas, scikit-learn, joblib
+- HTML/CSS/JavaScript dashboard
 
-## ❗ Problem Statement
+## Repository Structure
+```text
+.
+|- app.py
+|- test_post.py
+|- sensor_data.csv
+|- forecast_model.pkl
+|- smart_aqi_model.pkl
+|- scripts/
+|  |- sensor_forecast.py
+|  |- sensor_forecast_chennai.py
+|  |- train_smart_aqi.py
+|- Weather/
+|  |- platformio.ini
+|  |- src/
+|  |  |- main.cpp
+|  |- include/
+|  |- lib/
+|  |- test/
+|- SETUP.md
+|- report.md
+```
 
-There is a significant lack of **localized, real-time weather prediction systems** that rely on **live environmental sensor data**.  
-Traditional weather forecasts do not utilize **on-site parameters** such as:
+## Quick Start
 
-- 🌡️ *Temperature*  
-- 💧 *Humidity*  
-- 🌫️ *Air Quality*
+### 1) Backend (Flask)
+From project root:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
 
-As a result, predictions are often generalized and not tailored to local micro-climates.
+### 2) Firmware (ESP32)
+Using PlatformIO:
+1. Open `Weather` folder in VS Code.
+2. Build and upload firmware.
+3. Open Serial Monitor at 115200 baud.
+4. Open ESP32 IP address in browser.
 
----
+## Demo LED and Simulation Mode
+- External status LED pin is configured in `Weather/src/main.cpp` as `STATUS_LED_PIN`.
+- Current pin is set to GPIO27.
 
-## 🎯 **Objective**
+Recommended wiring:
+- GPIO27 -> 220 ohm resistor -> LED anode (+)
+- LED cathode (-) -> GND
 
-To design and develop a **smart IoT-based weather prediction system** that:
+Dashboard demo controls:
+- `Demo High Risk ON`: forces high risk, purifier ON, LED ON.
+- `Demo High Risk OFF`: returns to sensor/prediction-based logic.
 
-- Uses **ESP32** to collect live environmental data  
-- Integrates **DHT11** (temperature + humidity) and **MQ135** (air quality) sensors  
-- Sends real-time readings to a **Flask-based Machine Learning API**  
-- Predicts **next-day weather conditions**  
-- Displays data and predictions on a **live visualization dashboard**
+Related endpoints:
+- `GET /api/data`
+- `GET /api/demo/high-risk/set?value=on`
+- `GET /api/demo/high-risk/set?value=off`
+- `GET /api/demo/high-risk/toggle`
 
----
+## Notes
+- Ensure ESP32 and backend machine are on the same network.
+- Update Wi-Fi credentials and `API_ENDPOINT` in `Weather/src/main.cpp` if network changes.
+- MQ135 analog output must not exceed 3.3V at ESP32 ADC pin.
 
-## 🛠️ **Technologies & Components Used**
+## Documentation
+- Setup guide: `SETUP.md`
+- Project report: `report.md`
+- Diagram prompts: `diagram_prompts.md`
 
-### **Hardware**
-- ESP32 Microcontroller  
-- DHT11 Sensor  
-- MQ135 Gas/Air Quality Sensor  
-
-### **Software**
-- Python (Flask API)  
-- Machine Learning Model  
-- HTML/CSS/JavaScript Dashboard  
-
----
-
-## 🚀 **Key Features**
-
-✔️ Real-time temperature monitoring  
-✔️ Real-time humidity tracking  
-✔️ Air quality detection (MQ135)  
-✔️ REST API communication using Flask  
-✔️ Next-day weather prediction using ML  
-✔️ Dashboard visualization for easy monitoring  
-
----
-
-## 🧠 **Why This Project?**
-
-- To make weather forecasting **more accurate, immediate, and location-specific**  
-- To demonstrate a full **IoT → API → ML → Dashboard** pipeline  
-- To show how embedded systems and AI can work together for smart city solutions  
-
----
-
-## ✅ **Conclusion**
-
-This project successfully integrates:  
-**IoT sensing + real-time data streaming + machine learning prediction + UI visualization**  
-to create a functional, intelligent environmental monitoring system.
-
-It proves how embedded systems and AI can be combined to build **smart, real-time predictive weather solutions.**
-
-- Climescope---Embedded-Project/
-  - README.md
-
-  - Weather/  # ESP32 IoT Firmware (PlatformIO)
-    - include/
-    - lib/
-    - src/
-      - app.py  # API communication script
-      - test_post.py  # Test POST script
-    - test/
-    - platformio.ini
-
-  - ClimeScope/  # Machine Learning Forecasting System
-    - scripts/
-      - sensor_forecast.py
-      - sensor_forecast_chennai.py
-    - src/
-      - app.py  # Flask API backend
-      - test_post.py  # API testing client
-    - ClimeScope.code-workspace
-    - LICENSE
-    - aqi_timeseries.png
-    - day8_prediction.png
-    - forecast_model.pkl  # Trained ML model
-    - humidity_timeseries.png
-    - sensor_data.csv
-    - temperature_timeseries.png
+## License
+This project is distributed under the terms in `LICENSE`.
